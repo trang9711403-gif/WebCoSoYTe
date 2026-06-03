@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Biểu đồ phân rã chức năng — WebCoSoYTe</title>
+  <style>
+    :root {
+      --root: #00685f;
+      --l1: #0051d5;
+      --l2: #0d7377;
+      --l3: #f0fdfa;
+      --line: #94a3b8;
+      --text: #1e293b;
+      --muted: #64748b;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem 3rem;
+    }
+
+    .page-header {
+      text-align: center;
+      max-width: 900px;
+      margin: 0 auto 2.5rem;
+    }
+
+    .page-header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--root);
+      margin-bottom: 0.35rem;
+    }
+
+    .page-header p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .diagram {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* Root node */
+    .node-root {
+      background: linear-gradient(135deg, var(--root), #00857a);
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.05rem;
+      padding: 0.85rem 2rem;
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .connector-down {
+      width: 2px;
+      height: 28px;
+      background: var(--line);
+    }
+
+    .connector-bar {
+      height: 2px;
+      background: var(--line);
+      width: min(96%, 1100px);
+      position: relative;
+    }
+
+    /* Level 1 row */
+    .level-1 {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem 0.5rem;
+      width: 100%;
+      max-width: 1150px;
+      position: relative;
+    }
+
+    .branch {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1 1 120px;
+      min-width: 115px;
+      max-width: 145px;
+    }
+
+    .branch .stem {
+      width: 2px;
+      height: 22px;
+      background: var(--line);
+    }
+
+    .node-l1 {
+      background: var(--l1);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 0.5rem 0.4rem;
+      border-radius: 8px;
+      text-align: center;
+      line-height: 1.3;
+      width: 100%;
+      min-height: 2.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow);
+    }
+
+    .branch .stem-mid {
+      width: 2px;
+      height: 18px;
+      background: var(--line);
+    }
+
+    /* Level 2 children */
+    .children {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      width: 100%;
+      padding-top: 2px;
+    }
+
+    .node-l2 {
+      background: var(--card);
+      border: 1.5px solid #cbd5e1;
+      color: var(--text);
+      font-size: 0.62rem;
+      font-weight: 500;
+      padding: 0.35rem 0.3rem;
+      border-radius: 6px;
+      text-align: center;
+      line-height: 1.25;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      transition: border-color 0.15s, transform 0.15s;
+    }
+
+    .node-l2:hover {
+      border-color: var(--l2);
+      transform: translateY(-1px);
+    }
+
+    .node-l2.accent {
+      background: var(--l3);
+      border-color: #5eead4;
+      color: #0f766e;
+      font-weight: 600;
+    }
+
+    /* Legend */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1.25rem;
+      margin-top: 2.5rem;
+      padding: 1rem 1.5rem;
+      background: var(--card);
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      max-width: 700px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+    }
+
+    .swatch-root { background: var(--root); }
+    .swatch-l1 { background: var(--l1); }
+    .swatch-l2 { background: var(--card); border: 1.5px solid #cbd5e1; }
+    .swatch-accent { background: var(--l3); border: 1.5px solid #5eead4; }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 1.5rem;
+    }
+
+    @media print {
+      body { background: #fff; padding: 0.5rem; }
+      .node-l2:hover { transform: none; }
+    }
+
+    @media (max-width: 900px) {
+      .level-1 { gap: 1rem; }
+      .branch { max-width: 160px; min-width: 140px; }
+      .node-l1 { font-size: 0.72rem; }
+      .node-l2 { font-size: 0.65rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="page-header">
+    <h1>Biểu đồ phân rã chức năng hệ thống WebCoSoYTe</h1>
+    <p>Website xác định vị trí cơ sở dịch vụ y tế — OSM · Mapillary · Ảnh thực địa</p>
+  </header>
+
+  <div class="diagram" role="img" aria-label="Biểu đồ phân rã chức năng WebCoSoYTe">
+    <div class="node-root">HỆ THỐNG WebCoSoYTe</div>
+    <div class="connector-down"></div>
+    <div class="connector-bar"></div>
+
+    <div class="level-1">
+      <!-- 1. Xác thực -->
+      <div class="branch">
+        <div class="stem"></div>
+        <div class="node-l1">F1<br />Xác thực &amp;<br />phân quyền</div>
+        <div class="stem-mid"></div>
+        <div class="children">
+          <div class="node-l2">F1.1 Đăng nhập / Đăng xuất</div>
+          <div class="node-l2">F1.2 Làm mới JWT token</div>
+          <div class="node-l2">F1.3 Quản lý người dùng</div>
+          <div class="node-l2">F1.4 Gán phạm vi địa bàn</div>
+        </div>
+      </div>
+
+      <!-- 2. Danh mục -->
+      <div class="branch">
+        <div class="stem"></div>
+        <div class="node-l1">F2<br />Quản lý<br />danh mục</div>
+        <div class="stem-mid"></div>
+        <div class="children">
+          <div class="node-l2">F2.1 Tỉnh / Huyện / Xã</div>
+          <div class="node-l2">F2.2 Loại hình cơ sở y tế</div>
+        </div>
+      </div>
+
+      <!-- 3. Cơ sở y tế -->
+      <div class="branch">
+        <div class="stem"></div>
+        <div class="node-l1">F3<br />Quản lý<br />cơ sở y tế</div>
+        <div class="stem-mid"></div>
+        <div class="children">
+          <div class="node-l2">F3.1 Thêm / Sửa / Xóa cơ sở</div>
+          <div class="node-l2">F3.2 Gắn tọa độ (PostGIS)</div>
+          <div class="node-l2">F3.3 Wizard nhập liệu Staff</div>
+          <div class="node-l2">F3.4 Danh sách &amp; lọc nội bộ</div>
+        </div>
+      </div>
+
+      <!-- 4. Xác minh vị trí -->
+      <div class="branch">
+        <div class="stem"></div>
+        <div class="node-l1">F4<br />Xác minh<br />vị trí</div>
+        <div class="stem-mid"></div>
+        <div class="children">
+          <div class="node-l2 accent">F4.1 Bản đồ OSM (Leaflet)</div>
+          <div class="node-l2 accent">F4.2 Mapillary 360°</div>
+          <div class="node-l2 accent">F4.3 Upload ảnh thực địa</div>
+          <div class="node-l2">F4.4 Geocoding Nominatim</div>
+        </div>
+      </div>
+
+      <!-- 5. Kiểm duyệt -->
+      <div class="branch">
+        <div class="stem"></div>
+        <div class="node-l1">F5<br />Kiểm duyệt &amp;<br />phê duyệt</div>
+        <div class="stem-mid"></div>
+        <div class="children">
+          <div class="node-l2">F5.1 Gửi thẩm định</div>
+          <div class="node-l2">F5.2 Hàng đợi Reviewer</div>
+          <div class="node-l2">F5.3 Checklist xác minh</div>
+          <div class="node-l2">F5.4 Phê duyệt công khai</div>
+        </div>
+      </div>
+
+      <!-- 6. Tra cứu công khai -->
+      <div class="branch">
+        <div class="stem"></div>
+        <div class="node-l1">F6<br />Tra cứu<br />công khai</div>
+        <div class="stem-mid"></div>
+        <div class="children">
+          <div class="node-l2">F6.1 Tìm kiếm &amp; phân trang</div>
+          <div class="node-l2">F6.2 Bản đồ tương tác</div>
+          <div class="node-l2">F6.3 Chi tiết cơ sở (3 tab)</div>
+          <div class="node-l2">F6.4 Tìm cơ sở gần (nearby)</div>
+        </div>
+      </div>
+
+      <!-- 7. Báo cáo -->
+      <div class="branch">
+        <div class="stem"></div>
+        <div class="node-l1">F7<br />Báo cáo &amp;<br />thống kê</div>
+        <div class="stem-mid"></div>
+        <div class="children">
+          <div class="node-l2">F7.1 Dashboard KPI</div>
+          <div class="node-l2">F7.2 Tỷ lệ Mapillary coverage</div>
+          <div class="node-l2">F7.3 Xuất Excel cơ sở</div>
+          <div class="node-l2">F7.4 Xuất audit log</div>
+        </div>
+      </div>
+
+      <!-- 8. Audit -->
+      <div class="branch">
+        <div class="stem"></div>
+        <div class="node-l1">F8<br />Nhật ký<br />hệ thống</div>
+        <div class="stem-mid"></div>
+        <div class="children">
+          <div class="node-l2">F8.1 Ghi audit log</div>
+          <div class="node-l2">F8.2 Tra cứu lịch sử thao tác</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item">
+      <span class="legend-swatch swatch-root"></span>
+      <span>Hệ thống (mức 0)</span>
+    </div>
+    <div class="legend-item">
+      <span class="legend-swatch swatch-l1"></span>
+      <span>Module chức năng (mức 1)</span>
+    </div>
+    <div class="legend-item">
+      <span class="legend-swatch swatch-l2"></span>
+      <span>Chức năng con (mức 2)</span>
+    </div>
+    <div class="legend-item">
+      <span class="legend-swatch swatch-accent"></span>
+      <span>Xác minh vị trí ba lớp</span>
+    </div>
+  </div>
+
+  <p class="footer-note">
+    WebCoSoYTe — Lưu Thị Ngọc Trang · DX24TT5 · GVHD: Lê Phong Dũ · In ấn: Ctrl+P
+  </p>
+</body>
+</html>

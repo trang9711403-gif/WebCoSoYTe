@@ -1,0 +1,331 @@
+{
+  "VL-BV-001": {
+    "latitude": 10.2318036,
+    "longitude": 105.9887979,
+    "displayName": "Bệnh viện Đa khoa Vĩnh Long, 301, Đường Trần Phú, Phường Phước Hậu, Tỉnh Vĩnh Long, 85108, Việt Nam",
+    "source": "nominatim",
+    "query": "Benh vien da khoa Vinh Long, Vinh Long, Vinh Long, Vietnam"
+  },
+  "VL-BV-002": {
+    "latitude": 10.1883794,
+    "longitude": 105.9426358,
+    "displayName": "Bệnh viện Đa khoa khu vực Hoà Phú, Quốc lộ 1, Xã Phú Quới, Tỉnh Vĩnh Long, 85216, Việt Nam",
+    "source": "nominatim",
+    "query": "Benh vien da khoa khu vuc Hoa Phu, Vinh Long, Vietnam"
+  },
+  "VL-BV-003": {
+    "latitude": 10.24305,
+    "longitude": 106.00994999999999,
+    "displayName": "Huyện Long Hồ (tâm huyện — chưa geocode được)",
+    "source": "fallback",
+    "query": "district-center"
+  },
+  "VL-BV-004": {
+    "latitude": 10.2526939,
+    "longitude": 105.9410019,
+    "displayName": "Thành phố Vĩnh Long, Phường Tân Hạnh, Tỉnh Vĩnh Long, Việt Nam",
+    "source": "nominatim",
+    "query": "Vinh Long, Vinh Long, Vietnam"
+  },
+  "VL-BV-005": {
+    "latitude": 10.2307361,
+    "longitude": 105.9990421,
+    "displayName": "Bệnh viện Phổi Vĩnh Long, Đường huyện 20, Phường Thanh Đức, Tỉnh Vĩnh Long, 85108, Việt Nam",
+    "source": "nominatim",
+    "query": "Benh vien Phoi Vinh Long, Vinh Long, Vinh Long, Vietnam"
+  },
+  "VL-BV-006": {
+    "latitude": 10.2303534,
+    "longitude": 105.9984164,
+    "displayName": "Bệnh viện Tâm thần Vĩnh Long, Đường huyện 20, Phường Thanh Đức, Tỉnh Vĩnh Long, 85108, Việt Nam",
+    "source": "nominatim",
+    "query": "Benh vien Tam than Vinh Long, Vinh Long, Vinh Long, Vietnam"
+  },
+  "VL-BV-007": {
+    "latitude": 10.2512413,
+    "longitude": 105.9786422,
+    "displayName": "Bệnh viện Y dược cổ truyền Vĩnh Long, Trần Phú, Phường Phước Hậu, Tỉnh Vĩnh Long, 85108, Việt Nam",
+    "source": "nominatim",
+    "query": "Benh vien Y duoc co truyen Vinh Long, Vinh Long, Vietnam"
+  },
+  "VL-BV-008": {
+    "latitude": 9.9259915,
+    "longitude": 106.3419243,
+    "displayName": "Bệnh viện Đa khoa Tp Trà Vinh, Phạm Ngọc Thạch, Trà Vinh, Phường Trà Vinh, Tỉnh Vĩnh Long, Việt Nam",
+    "source": "nominatim",
+    "query": "Benh vien da khoa Tra Vinh, Tra Vinh, Tra Vinh, Vietnam"
+  },
+  "VL-BV-009": {
+    "latitude": 9.9516235,
+    "longitude": 106.3322332,
+    "displayName": "Thành phố Trà Vinh, Trà Vinh, Phường Trà Vinh, Tỉnh Vĩnh Long, Việt Nam",
+    "source": "nominatim",
+    "query": "Tra Vinh, Tra Vinh, Vietnam"
+  },
+  "VL-BV-010": {
+    "latitude": 9.9516235,
+    "longitude": 106.3322332,
+    "displayName": "Thành phố Trà Vinh, Trà Vinh, Phường Trà Vinh, Tỉnh Vĩnh Long, Việt Nam",
+    "source": "nominatim",
+    "query": "Tra Vinh, Tra Vinh, Vietnam"
+  },
+  "VL-BV-011": {
+    "latitude": 9.9516235,
+    "longitude": 106.3322332,
+    "displayName": "Thành phố Trà Vinh, Trà Vinh, Phường Trà Vinh, Tỉnh Vĩnh Long, Việt Nam",
+    "source": "nominatim",
+    "query": "Tra Vinh, Tra Vinh, Vietnam"
+  },
+  "VL-BV-012": {
+    "latitude": 9.9516235,
+    "longitude": 106.3322332,
+    "displayName": "Thành phố Trà Vinh, Trà Vinh, Phường Trà Vinh, Tỉnh Vĩnh Long, Việt Nam",
+    "source": "nominatim",
+    "query": "Tra Vinh, Tra Vinh, Tra Vinh, Vietnam"
+  },
+  "VL-BV-013": {
+    "latitude": 9.8095125,
+    "longitude": 106.1856633,
+    "displayName": "Bệnh viện Đa khoa khu vực Tiểu Cần, Quốc lộ 60, Tiểu Cần, Xã Tiểu Cần, Tỉnh Vĩnh Long, Việt Nam",
+    "source": "nominatim",
+    "query": "Benh vien da khoa khu vuc Tieu Can, Tieu Can, Tra Vinh, Vietnam"
+  },
+  "VL-BV-014": {
+    "latitude": 9.82315,
+    "longitude": 106.45785,
+    "displayName": "Huyện Cầu Ngang (tâm huyện — chưa geocode được)",
+    "source": "fallback",
+    "query": "district-center"
+  },
+  "VL-BV-015": {
+    "latitude": 10.2385118,
+    "longitude": 106.3668386,
+    "displayName": "Bệnh viện Nguyễn Đình Chiểu, 109, Đoàn Hoàng Minh, Phường An Hội, Tỉnh Vĩnh Long, 86116, Việt Nam",
+    "source": "nominatim",
+    "query": "Benh vien Nguyen dinh Chieu, Ben Tre, Ben Tre, Vietnam"
+  },
+  "VL-BV-016": {
+    "latitude": 10.112525,
+    "longitude": 106.318975,
+    "displayName": "Huyện Mỏ Cày Nam (tâm huyện — chưa geocode được)",
+    "source": "fallback",
+    "query": "district-center"
+  },
+  "VL-BV-017": {
+    "latitude": 10.069049999999999,
+    "longitude": 106.59394999999999,
+    "displayName": "Huyện Ba Tri (tâm huyện — chưa geocode được)",
+    "source": "fallback",
+    "query": "district-center"
+  },
+  "VL-BV-018": {
+    "latitude": 10.219575,
+    "longitude": 106.35492500000001,
+    "displayName": "Phường Sơn Đông (tâm huyện — chưa geocode được)",
+    "source": "fallback",
+    "query": "district-center"
+  },
+  "VL-BV-019": {
+    "latitude": 10.2301,
+    "longitude": 106.3859,
+    "displayName": "Phường Phú Tân (tâm huyện — chưa geocode được)",
+    "source": "fallback",
+    "query": "district-center"
+  },
+  "VL-BV-020": {
+    "latitude": 10.2690607,
+    "longitude": 106.3916986,
+    "displayName": "Bệnh Viện Tâm Thần tỉnh Bến Tre, Đường tỉnh 883, Bến Tre, Châu Thành, Tỉnh Vĩnh Long, 70000, Việt Nam",
+    "source": "nominatim",
+    "query": "Benh vien Tam than Ben Tre, Phu Tan, Ben Tre, Vietnam"
+  },
+  "VL-TTYT-001": {
+    "latitude": 10.2526939,
+    "longitude": 105.9410019,
+    "displayName": "Thành phố Vĩnh Long, Phường Tân Hạnh, Tỉnh Vĩnh Long, Việt Nam",
+    "source": "nominatim",
+    "query": "Vinh Long, Vinh Long, Vietnam"
+  },
+  "VL-TTYT-002": {
+    "latitude": 10.242,
+    "longitude": 106.008,
+    "displayName": "Huyện Long Hồ (tâm huyện — chưa geocode được)",
+    "source": "fallback",
+    "query": "district-center"
+  },
+  "VL-TTYT-003": {
+    "latitude": 10.1830409,
+    "longitude": 106.0963124,
+    "displayName": "Huyện Mang Thít, Xã Cái Nhum, Tỉnh Vĩnh Long, Việt Nam",
+    "source": "nominatim",
+    "query": "Mang Thit, Vinh Long, Vietnam"
+  },
+  "VL-TTYT-004": {
+    "latitude": 10.153049999999999,
+    "longitude": 106.01395,
+    "displayName": "Huyện Nguyễn Văn Thủ (tâm huyện — chưa geocode được)",
+    "source": "fallback",
+    "query": "district-center"
+  },
+  "VL-TTYT-005": {
+    "latitude": 10.098575,
+    "longitude": 105.968925,
+    "displayName": "Huyện Tam Bình (tâm huyện — chưa geocode được)",
+    "source": "fallback",
+    "query": "district-center"
+  },
+  "VL-TTYT-006": {
+    "latitude": 9.9699732,
+    "longitude": 105.9219342,
+    "displayName": "Bệnh Viện Đa Khoa Trà Ôn, Võ Tánh, Trà Ôn, Xã Trà Ôn, Tỉnh Vĩnh Long, Việt Nam",
+    "source": "nominatim",
+    "query": "Tra On, Tra On, Vinh Long, Vietnam"
+  },
+  "VL-TTYT-007": {
+    "latitude": 10.1293974,
+    "longitude": 105.7782468,
+    "displayName": "Huyện Bình Tân, Xã Mỹ Thuận, Tỉnh Vĩnh Long, Việt Nam",
+    "source": "nominatim",
+    "query": "Binh Tan, Vinh Long, Vietnam"
+  },
+  "VL-TTYT-008": {
+    "latitude": 10.036349,
+    "longitude": 105.8509772,
+    "displayName": "Thị xã Bình Minh, Phường Đông Thành, Tỉnh Vĩnh Long, Việt Nam",
+    "source": "nominatim",
+    "query": "Binh Minh, Binh Minh, Vinh Long, Vietnam"
+  },
+  "VL-TTYT-009": {
+    "latitude": 9.9516235,
+    "longitude": 106.3322332,
+    "displayName": "Thành phố Trà Vinh, Trà Vinh, Phường Trà Vinh, Tỉnh Vĩnh Long, Việt Nam",
+    "source": "nominatim",
+    "query": "Tra Vinh, Tra Vinh, Tra Vinh, Vietnam"
+  },
+  "VL-TTYT-010": {
+    "latitude": 9.897525,
+    "longitude": 106.412975,
+    "displayName": "Huyện Châu Thành (tâm huyện — chưa geocode được)",
+    "source": "fallback",
+    "query": "district-center"
+  },
+  "VL-TTYT-011": {
+    "latitude": 9.82105,
+    "longitude": 106.45394999999999,
+    "displayName": "Huyện Cầu Ngang (tâm huyện — chưa geocode được)",
+    "source": "fallback",
+    "query": "district-center"
+  },
+  "VL-TTYT-012": {
+    "latitude": 9.8095125,
+    "longitude": 106.1856633,
+    "displayName": "Bệnh viện Đa khoa khu vực Tiểu Cần, Quốc lộ 60, Tiểu Cần, Xã Tiểu Cần, Tỉnh Vĩnh Long, Việt Nam",
+    "source": "nominatim",
+    "query": "Tieu Can, Tieu Can, Tra Vinh, Vietnam"
+  },
+  "VL-TTYT-013": {
+    "latitude": 9.6361,
+    "longitude": 106.4959,
+    "displayName": "Huyện Duyên Hải (tâm huyện — chưa geocode được)",
+    "source": "fallback",
+    "query": "district-center"
+  },
+  "VL-TTYT-014": {
+    "latitude": 9.958625,
+    "longitude": 106.222875,
+    "displayName": "Huyện Càng Long (tâm huyện — chưa geocode được)",
+    "source": "fallback",
+    "query": "district-center"
+  },
+  "VL-TTYT-015": {
+    "latitude": 9.8689169,
+    "longitude": 106.0540218,
+    "displayName": "Trung tâm Y tế huyện Cầu Kè, 30 Tháng 4, Cầu Kè, Xã Cầu Kè, Tỉnh Vĩnh Long, 87000, Việt Nam",
+    "source": "nominatim",
+    "query": "Cau Ke, Cau Ke, Tra Vinh, Vietnam"
+  },
+  "VL-TTYT-016": {
+    "latitude": 9.691,
+    "longitude": 106.318,
+    "displayName": "Huyện Trà Cú (tâm huyện — chưa geocode được)",
+    "source": "fallback",
+    "query": "district-center"
+  },
+  "VL-TTYT-017": {
+    "latitude": 9.578524999999999,
+    "longitude": 106.412975,
+    "displayName": "Huyện Long Thành (tâm huyện — chưa geocode được)",
+    "source": "fallback",
+    "query": "district-center"
+  },
+  "VL-TTYT-018": {
+    "latitude": 10.2373288,
+    "longitude": 106.381315,
+    "displayName": "Thành phố Bến Tre, Bến Tre, Phường An Hội, Tỉnh Vĩnh Long, Việt Nam",
+    "source": "nominatim",
+    "query": "Ben Tre, Ben Tre, Vietnam"
+  },
+  "VL-TTYT-019": {
+    "latitude": 10.113575,
+    "longitude": 106.320925,
+    "displayName": "Huyện Mỏ Cày Nam (tâm huyện — chưa geocode được)",
+    "source": "fallback",
+    "query": "district-center"
+  },
+  "VL-TTYT-020": {
+    "latitude": 10.1671098,
+    "longitude": 106.2916967,
+    "displayName": "Huyện Mỏ Cày Bắc, Xã Tân Thành Bình, Tỉnh Vĩnh Long, Việt Nam",
+    "source": "nominatim",
+    "query": "Mo Cay Bac, Ben Tre, Vietnam"
+  },
+  "VL-TTYT-021": {
+    "latitude": 10.070625,
+    "longitude": 106.596875,
+    "displayName": "Huyện Ba Tri (tâm huyện — chưa geocode được)",
+    "source": "fallback",
+    "query": "district-center"
+  },
+  "VL-TTYT-022": {
+    "latitude": 10.27115,
+    "longitude": 106.11784999999999,
+    "displayName": "Huyện Chợ Lách (tâm huyện — chưa geocode được)",
+    "source": "fallback",
+    "query": "district-center"
+  },
+  "VL-TTYT-023": {
+    "latitude": 10.2373288,
+    "longitude": 106.381315,
+    "displayName": "Thành phố Bến Tre, Bến Tre, Phường An Hội, Tỉnh Vĩnh Long, Việt Nam",
+    "source": "nominatim",
+    "query": "Thanh Phu, Ben Tre, Vietnam"
+  },
+  "VL-TTYT-024": {
+    "latitude": 10.162525,
+    "longitude": 106.452975,
+    "displayName": "Huyện Giồng Trôm (tâm huyện — chưa geocode được)",
+    "source": "fallback",
+    "query": "district-center"
+  },
+  "VL-TTYT-025": {
+    "latitude": 10.393049999999999,
+    "longitude": 106.69394999999999,
+    "displayName": "Huyện Bình Đại (tâm huyện — chưa geocode được)",
+    "source": "fallback",
+    "query": "district-center"
+  },
+  "VL-TTYT-026": {
+    "latitude": 10.303575,
+    "longitude": 106.49492500000001,
+    "displayName": "Huyện Châu Thành (tâm huyện — chưa geocode được)",
+    "source": "fallback",
+    "query": "district-center"
+  },
+  "VL-TTYT-027": {
+    "latitude": 10.3041,
+    "longitude": 106.4959,
+    "displayName": "Huyện Châu Thành (tâm huyện — chưa geocode được)",
+    "source": "fallback",
+    "query": "district-center"
+  }
+}

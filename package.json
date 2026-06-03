@@ -1,0 +1,9 @@
+{
+  "name": "webcosoyte",
+  "private": true,
+  "scripts": {
+    "verify:backend": "npm run verify --prefix backend",
+    "verify:frontend": "npm run verify --prefix frontend",
+    "verify:all": "npm run verify:backend && npm run verify:frontend"
+  }
+}

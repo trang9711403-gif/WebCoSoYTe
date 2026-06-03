@@ -1,0 +1,487 @@
+CHƯƠNG 3. HIỆN THỰC HÓA NGHIÊN CỨU
+
+Chương 3 trình bày quá trình phân tích, thiết kế và hiện thực hóa hệ thống WebCoSoYTe — website xác định vị trí cơ sở dịch vụ y tế sử dụng bản đồ số OpenStreetMap (OSM), ảnh đường phố Mapillary và ảnh thực địa. Nội dung chương bám sát mã nguồn triển khai thực tế với kiến trúc client–server, backend Node.js/Express/Prisma, frontend React/Vite/Leaflet và cơ sở dữ liệu PostgreSQL kèm PostGIS.
+
+
+3.1. Phân tích yêu cầu hệ thống
+
+3.1.1. Yêu cầu chức năng
+
+Hệ thống WebCoSoYTe phục vụ năm nhóm người dùng: Admin, Manager, Staff, Reviewer và người dùng công khai (Public). Các yêu cầu chức năng được phân nhóm như sau.
+
+(1) Quản lý xác thực và phân quyền
+• Đăng nhập bằng email/mật khẩu, nhận JWT access token (30 phút) và refresh token (30 ngày).
+• Làm mới phiên đăng nhập tự động; khi hết hạn hiển thị thông báo và đăng xuất.
+• Phân quyền theo vai trò (RBAC): admin toàn hệ thống; manager/staff/reviewer giới hạn theo phạm vi huyện/xã (UserScope).
+• Quản lý người dùng (Admin): thêm, sửa, khóa tài khoản, gán phạm vi địa bàn.
+
+(2) Quản lý danh mục và cơ sở y tế
+• Quản lý tỉnh/huyện/xã, loại hình cơ sở (BV, TTYT, PK…).
+• CRUD cơ sở y tế: mã, tên, địa chỉ, liên hệ, loại hình, mô tả.
+• Gắn tọa độ latitude/longitude; đồng bộ cột không gian PostGIS (location geography).
+• Soft delete (deletedAt); ghi audit log khi tạo/sửa/xóa.
+
+(3) Quy trình kiểm duyệt cơ sở y tế
+• Staff tạo hồ sơ ở trạng thái draft, bổ sung tọa độ và ảnh thực địa, gửi thẩm định (pending_review).
+• Reviewer xem hàng đợi, kiểm tra bản đồ/Mapillary/ảnh thực địa, checklist xác minh; chuyển verified, needs_revision hoặc rejected.
+• Manager/Admin phê duyệt công khai (approved) hoặc từ chối.
+• Luồng trạng thái: draft → pending_review → verified → approved; nhánh needs_revision quay lại Staff chỉnh sửa.
+
+(4) Tra cứu công khai
+• Trang chủ giới thiệu và liên kết tìm kiếm/bản đồ.
+• Tìm kiếm cơ sở đã duyệt theo từ khóa, loại hình, địa bàn; phân trang.
+• Bản đồ tương tác (MapPage): marker theo loại, lọc, tìm trên bản đồ, định vị người dùng, tìm gần (nearby PostGIS).
+• Chi tiết cơ sở (/co-so/:slug): tab OSM | Mapillary | Ảnh thực địa; danh sách cơ sở lân cận.
+
+(5) Xác minh vị trí đa lớp
+• Lớp 1 — Bản đồ OSM + marker Leaflet (LocationPicker, MapView).
+• Lớp 2 — Mapillary: tìm ảnh đường phố gần nhất (radius 50m, fallback bbox 1km), hiển thị panorama MapillaryJS; overlay coverage trên MapPage.
+• Lớp 3 — Ảnh thực địa: upload facade/panorama/license kèm GPS; gallery hiển thị; bắt buộc ≥1 ảnh khi Staff gửi duyệt.
+
+(6) Báo cáo và thống kê
+• Dashboard theo role: KPI tổng cơ sở, chờ duyệt, thiếu tọa độ, có ảnh thực địa, tỷ lệ Mapillary coverage.
+• Xuất Excel danh sách cơ sở (cột Mapillary, ảnh thực địa) và audit log.
+
+3.1.2. Yêu cầu phi chức năng
+
+(1) Hiệu năng và khả năng mở rộng
+• API REST JSON; truy vấn không gian PostGIS có index trên status, districtId, slug.
+• Cache geocoding Nominatim (bảng GeocodeCache); cache kết quả Mapillary trên bảng facilities.
+• Lazy load MapillaryViewer để giảm bundle frontend.
+
+(2) Bảo mật
+• Mật khẩu băm bcrypt; JWT ký bằng secret riêng access/refresh.
+• Middleware authMiddleware + rbac kiểm tra role trước mỗi route nhạy cảm.
+• Client secret Mapillary chỉ lưu backend; frontend gọi proxy /api/v1/mapillary/nearest.
+• Validate input bằng Zod; không commit file .env.
+
+(3) Khả dụng và trải nghiệm người dùng
+• Giao diện responsive (Tailwind CSS); Material Design tone màu thống nhất.
+• Thông báo toast; loading spinner; nhãn trạng thái tiếng Việt.
+• Wizard Staff 5 bước rõ ràng; Reviewer có tab bản đồ/Mapillary/ảnh riêng.
+
+(4) Tin cậy và bảo trì
+• Kiểm thử: Jest (backend unit/API/E2E), Vitest (frontend unit), Playwright (E2E).
+• Audit log ghi entity, action, oldValues/newValues.
+• Mã nguồn TypeScript hai tầng; Prisma migration quản lý schema.
+
+
+3.2. Thiết kế kiến trúc hệ thống
+
+3.2.1. Kiến trúc tổng thể của hệ thống
+
+WebCoSoYTe áp dụng mô hình client–server ba tầng:
+
+[Tầng trình bày — Frontend]
+  React 18 + TypeScript + Vite
+  ├── features/ (public, admin, manager, staff, reviewer)
+  ├── components/maps/ (MapView, MapillaryViewer, FieldPhotoGallery…)
+  ├── shared/ (api, components, layouts, store)
+  └── Giao tiếp HTTP qua axios (baseURL /api/v1)
+
+[Tầng nghiệp vụ — Backend]
+  Node.js + Express + TypeScript
+  ├── modules/ (auth, users, facilities, public, geo, mapillary, dashboard, reports, audit…)
+  ├── middleware/ (auth, rbac, scope, upload, errorHandler)
+  └── Prisma ORM truy vấn PostgreSQL
+
+[Tầng dữ liệu]
+  PostgreSQL 16 + PostGIS 3
+  ├── Bảng quan hệ (users, facilities, …)
+  ├── Cột geography (facilities.location)
+  └── Lưu file upload trên đĩa (/uploads)
+
+Dịch vụ bên ngoài:
+• Tile bản đồ: OpenStreetMap (https://tile.openstreetmap.org).
+• Geocoding: Nominatim (proxy qua module geo, có cache).
+• Ảnh đường phố: Mapillary Graph API (proxy backend).
+
+3.2.2. Luồng xử lý dữ liệu trong hệ thống
+
+(1) Luồng tra cứu công khai
+  Người dùng → SearchPage/MapPage
+    → GET /api/v1/public/facilities (lọc approved)
+    → GET /api/v1/public/facilities/nearby?lat=&lng= (PostGIS ST_DWithin)
+    → GET /api/v1/public/facilities/:slug (chi tiết + attachments)
+  Frontend render danh sách/marker/chi tiết.
+
+(2) Luồng Staff nhập liệu
+  Staff đăng nhập → FacilityWizardPage
+    → POST /api/v1/facilities (draft)
+    → PATCH /api/v1/facilities/:id/location (lat/lng → sync PostGIS + sync Mapillary cache)
+    → POST /api/v1/facilities/:id/attachments (multipart upload)
+    → POST /api/v1/facilities/:id/submit (pending_review)
+
+(3) Luồng Reviewer/Admin
+  Reviewer → GET /api/v1/facilities/queue
+    → GET /api/v1/facilities/:id (kèm reviews, attachments)
+    → POST /api/v1/facilities/:id/review (verified | needs_revision | rejected)
+  Admin/Manager → POST /api/v1/facilities/:id/approve | reject
+
+(4) Luồng Mapillary
+  Frontend MapillaryViewer
+    → GET /api/v1/mapillary/nearest?lat=&lng=&facilityId=
+  Backend mapillary.service:
+    → Bước 1: Graph API radius 50m
+    → Bước 2 (fallback): Graph API bbox, chọn ảnh gần nhất ≤ 1km
+    → Cập nhật mapillaryHasCoverage, mapillaryImageId trên facilities (nếu có facilityId)
+  Frontend khởi tạo MapillaryJS Viewer với imageId.
+
+3.2.3. Luồng xác minh vị trí cơ sở y tế
+
+Mô hình xác minh ba lớp được thiết kế để bổ sung cho nhau:
+
+  ┌─────────────────────────────────────────────────────────┐
+  │  Lớp 1: OSM + Leaflet                                   │
+  │  Marker tại (lat, lng); Staff kéo/chọn trên LocationPicker│
+  └──────────────────────────┬──────────────────────────────┘
+                             │
+  ┌──────────────────────────▼──────────────────────────────┐
+  │  Lớp 2: Mapillary (street-level)                        │
+  │  Tham chiếu cảnh quan đường phố; Reviewer tick           │
+  │  checklist "Cảnh quan Mapillary khớp khu vực"           │
+  └──────────────────────────┬──────────────────────────────┘
+                             │
+  ┌──────────────────────────▼──────────────────────────────┐
+  │  Lớp 3: Ảnh thực địa (upload)                           │
+  │  Biển hiệu, mặt tiền cơ sở; metadata GPS capturedLat/Lng │
+  │  Lớp xác thực chính thức trước khi approved             │
+  └─────────────────────────────────────────────────────────┘
+
+Luồng thời gian:
+  Staff chọn tọa độ → xem trước Mapillary (wizard bước 3)
+  → upload ảnh thực địa (bước 4, bắt buộc ≥1)
+  → gửi duyệt → Reviewer mở ReviewPage (tab map | mapillary | photos)
+  → Admin phê duyệt → hiển thị công khai FacilityLocationTabs 3 tab.
+
+
+3.3. Thiết kế cơ sở dữ liệu
+
+3.3.1. Mô tả các thực thể dữ liệu
+
+(1) User — người dùng hệ thống: email, passwordHash, fullName, role (admin|manager|staff|reviewer), status (active|locked).
+
+(2) UserScope — phạm vi địa bàn gán cho manager/staff/reviewer: userId, districtId, wardId (nullable = toàn huyện).
+
+(3) Province, District, Ward — địa bàn hành chính phân cấp; mỗi Facility thuộc một ward.
+
+(4) FacilityType — loại hình cơ sở (code: BV, TTYT, PK…; name, icon).
+
+(5) Facility — thực thể trung tâm:
+  • Thông tin: code, name, slug, addressLine, phone, email, website, description.
+  • Vị trí: latitude, longitude; cột PostGIS location (geography Point 4326).
+  • Mapillary cache: mapillaryHasCoverage, mapillaryImageId, mapillaryDistanceM, mapillaryCheckedAt.
+  • Trạng thái workflow: status (FacilityStatus), revisionNote, submittedAt, verifiedAt, approvedAt.
+  • hasFieldPhoto — cờ có ảnh thực địa.
+  • Tham chiếu: createdById, updatedById, verifiedById, approvedById.
+
+(6) FacilityAttachment — file ảnh đính kèm: type (facade|panorama|license), filePath, fileName, mimeType, capturedLat/Lng, uploadedById.
+
+(7) FacilityReview — lịch sử thẩm định: reviewerId, action (verified|needs_revision|rejected), note, checklistJson.
+
+(8) AuditLog — nhật ký thao tác: entity, entityId, action, oldValues, newValues, userId, ip.
+
+(9) GeocodeCache — cache kết quả Nominatim (queryHash, result JSON, expiresAt).
+
+(10) RefreshToken — lưu refresh token đăng nhập (userId, token, expiresAt).
+
+3.3.2. Các bảng dữ liệu chính
+
+Bảng 3.1 — Tổng hợp bảng dữ liệu hệ thống
+
+| STT | Bảng (Prisma model)     | Mô tả ngắn                          |
+|-----|-------------------------|-------------------------------------|
+| 1   | users                   | Tài khoản người dùng                |
+| 2   | user_scopes             | Phạm vi huyện/xã theo user          |
+| 3   | provinces               | Tỉnh/thành phố                      |
+| 4   | districts               | Quận/huyện                          |
+| 5   | wards                   | Phường/xã                           |
+| 6   | facility_types          | Loại hình cơ sở y tế                |
+| 7   | facilities              | Cơ sở y tế (có cột PostGIS + Mapillary) |
+| 8   | facility_attachments    | Ảnh/file đính kèm                   |
+| 9   | facility_reviews        | Phiên thẩm định Reviewer            |
+| 10  | audit_logs              | Nhật ký audit                       |
+| 11  | geocode_cache           | Cache geocoding                     |
+| 12  | refresh_tokens          | Refresh token JWT                   |
+
+Kiểu liệt kê (enum):
+• Role: admin, manager, staff, reviewer
+• FacilityStatus: draft, pending_review, needs_revision, verified, approved, rejected, inactive
+• ReviewAction: verified, needs_revision, rejected
+• AttachmentType: facade, panorama, license
+
+3.3.3. Mối quan hệ giữa các bảng
+
+• Province 1—N District 1—N Ward 1—N Facility.
+• FacilityType 1—N Facility.
+• User 1—N Facility (createdBy); User 1—N UserScope N—1 District/Ward.
+• Facility 1—N FacilityAttachment; Facility 1—N FacilityReview N—1 User (reviewer).
+• User 1—N AuditLog; User 1—N FacilityAttachment (uploadedBy).
+
+Ràng buộc toàn vẹn:
+• code, slug Facility unique; email User unique.
+• Foreign key ON DELETE CASCADE cho attachments, reviews, user_scopes.
+• Index: facilities(status, districtId), facilities(slug), audit_logs(createdAt DESC).
+
+3.3.4. Sơ đồ cơ sở dữ liệu
+
+(Hình 3.1 — Sơ đồ ERD: vẽ bằng công cụ draw.io/dbdiagram.io)
+
+  provinces ──< districts ──< wards ──< facilities >── facility_types
+                                      │
+                    users ──< user_scopes
+                      │
+                      ├──< facilities (created_by, verified_by, approved_by)
+                      ├──< facility_attachments
+                      ├──< facility_reviews
+                      └──< audit_logs
+
+  facilities.location: geography(POINT, 4326) — cập nhật bằng ST_SetSRID(ST_MakePoint(lng, lat), 4326)::geography
+
+
+3.4. Thiết kế giao diện và API
+
+3.4.1. Thiết kế giao diện người dùng công khai
+
+(1) Trang chủ (HomePage — /)
+• Hero giới thiệu WebCoSoYTe — Tỉnh Vĩnh Long.
+• Liên kết nhanh: Tìm kiếm, Bản đồ.
+• Thống kê công khai (số cơ sở, có ảnh thực địa).
+
+(2) Trang tìm kiếm (SearchPage — /search)
+• Form: từ khóa, loại hình, huyện/xã.
+• Bảng/kết quả phân trang; link đến chi tiết /co-so/:slug.
+
+(3) Trang bản đồ (MapPage — /map)
+• Leaflet full màn hình; chip lọc BV/TTYT/PK.
+• Marker màu theo loại; chấm xanh Mapillary coverage.
+• Sidebar chọn cơ sở → nút "Xem Mapillary" (MapillaryModal) + link chi tiết.
+• Nút định vị GPS; tìm nearby trong 10 km.
+
+(4) Trang chi tiết cơ sở (FacilityDetailPage — /co-so/:slug)
+• Thông tin cơ sở, địa chỉ, liên hệ.
+• FacilityLocationTabs: Bản đồ OSM | Mapillary | Ảnh thực địa.
+• Danh sách cơ sở gần đây (nearby).
+
+Layout: PublicLayout (header, footer sticky, navigation).
+
+3.4.2. Thiết kế giao diện quản trị, nhập liệu và kiểm duyệt
+
+(1) Admin (/admin/*)
+• Dashboard: KPI cards, biểu đồ, Mapillary coverage %.
+• Quản lý cơ sở, người dùng, phê duyệt, audit log, xuất báo cáo Excel.
+
+(2) Manager (/manager/*)
+• Dashboard theo huyện được gán; duyệt cơ sở verified; báo cáo phạm vi.
+
+(3) Staff (/staff/*)
+• Dashboard: hồ sơ cần sửa, draft, đang chờ.
+• Danh sách cơ sở; FacilityWizardPage 5 bước:
+  Bước 1 — Thông tin cơ bản (mã, tên, loại, liên hệ)
+  Bước 2 — Địa chỉ hành chính
+  Bước 3 — Vị trí bản đồ + xem trước Mapillary
+  Bước 4 — Upload ảnh thực địa (≥1)
+  Bước 5 — Xác nhận và gửi thẩm định
+
+(4) Reviewer (/reviewer/*)
+• Hàng đợi pending_review (ReviewerQueuePage).
+• ReviewPage: thông tin hồ sơ; tab OSM | Mapillary | Ảnh thực địa; checklist; nút verified/needs_revision/rejected.
+
+Layout: DashboardLayout (sidebar theo role, ProtectedRoute kiểm tra JWT + role).
+
+3.4.3. Thiết kế API cho các chức năng chính
+
+Tiền tố: /api/v1. Định dạng phản hồi: { success, data, message? }.
+
+Bảng 3.2 — API chính theo module
+
+| Module      | Method | Endpoint                              | Mô tả                    |
+|-------------|--------|---------------------------------------|--------------------------|
+| auth        | POST   | /auth/login                           | Đăng nhập                |
+| auth        | POST   | /auth/refresh                         | Làm mới access token     |
+| auth        | GET    | /auth/me                              | Thông tin user hiện tại  |
+| users       | GET/POST/PATCH/DELETE | /admin/users/*           | CRUD user (Admin)        |
+| catalogs    | GET    | /catalogs/provinces, districts, wards | Danh mục địa bàn         |
+| facilities  | GET/POST/PATCH/DELETE | /facilities/*              | CRUD cơ sở (auth)        |
+| facilities  | PATCH  | /facilities/:id/location              | Cập nhật tọa độ          |
+| facilities  | POST   | /facilities/:id/submit                | Gửi thẩm định            |
+| facilities  | POST   | /facilities/:id/review                | Reviewer thẩm định       |
+| facilities  | POST   | /facilities/:id/approve               | Phê duyệt công khai      |
+| facilities  | GET    | /facilities/queue                     | Hàng đợi Reviewer        |
+| attachments | POST/GET | /facilities/:id/attachments/*       | Upload/list ảnh          |
+| public      | GET    | /public/facilities                    | Danh sách approved       |
+| public      | GET    | /public/facilities/:slug              | Chi tiết công khai       |
+| public      | GET    | /public/facilities/nearby             | Tìm gần (PostGIS)        |
+| geo         | GET    | /geo/reverse, /geo/search             | Geocoding Nominatim      |
+| mapillary   | GET    | /mapillary/nearest?lat=&lng=          | Proxy ảnh Mapillary gần nhất |
+| dashboard   | GET    | /dashboard                            | KPI theo role            |
+| reports     | GET    | /reports/facilities.xlsx              | Xuất Excel               |
+| audit       | GET    | /audit-logs                           | Nhật ký hệ thống         |
+
+Frontend axios client (shared/api/client.ts): interceptor gắn Bearer token; tự refresh khi 401; proxy Vite chuyển /api và /uploads về backend :3001.
+
+
+3.5. Cài đặt các chức năng chính
+
+3.5.1. Chức năng đăng nhập và phân quyền
+
+Backend:
+• auth.service.ts — xác thực bcrypt, phát JWT, lưu RefreshToken.
+• middleware/auth.ts — giải mã JWT, gắn req.user.
+• middleware/rbac.ts — requireStaffPlus, requireReviewerPlus, requireManagerPlus.
+• middleware/scope.ts — buildScopeFilter, canEditFacility, assertFacilityAccess theo UserScope.
+
+Frontend:
+• LoginPage — form email/password; lưu token vào Zustand authStore.
+• AuthSessionProvider — theo dõi hết hạn phiên; sessionExpired toast + logout.
+• ProtectedRoute — chặn route theo allowedRoles; redirect /login.
+
+3.5.2. Chức năng quản lý cơ sở dịch vụ y tế
+
+• facilities.service.ts — CRUD, uniqueSlug, serializeFacility, workflow (submit/review/approve).
+• syncLocation — raw SQL PostGIS cập nhật cột location.
+• syncFacilityMapillaryCoverage — gọi sau create/update location.
+• AdminFacilitiesPage, StaffFacilitiesPage, ManagerFacilitiesPage — DataTable lọc theo status/phạm vi.
+• FacilityFormModal (Admin) — form sửa nhanh.
+
+3.5.3. Chức năng tìm kiếm, lọc và xem chi tiết cơ sở y tế
+
+• public.service.ts — listPublicFacilities (chỉ status=approved), getPublicFacility(slug), findNearby (ST_DWithin).
+• SearchPage — React Query fetchPublicFacilities với query params.
+• FacilityDetailPage — fetch theo slug; FacilityLocationTabs 3 tab.
+• Pagination client/server; formatCoordPair hiển thị tọa độ.
+
+3.5.4. Chức năng hiển thị bản đồ và xác định vị trí
+
+• MapView.tsx — MapContainer, TileLayer OSM, FacilityMarker, MapClickHandler.
+• LocationPicker.tsx — chọn tọa độ trên bản đồ (Staff wizard).
+• MapillaryViewer.tsx — React Query gọi mapillaryApi; khởi tạo MapillaryJS Viewer.
+• MapillaryCoverageMarkers.tsx — CircleMarker xanh trên MapPage.
+• MapillaryModal.tsx — popup xem Mapillary từ MapPage.
+• mapillary.service.ts (backend) — fetchByRadius + fetchByBboxFallback; cache DB.
+• geo.service.ts — reverseGeocode/searchAddress qua Nominatim + GeocodeCache.
+
+3.5.5. Chức năng upload ảnh thực địa và kiểm duyệt thông tin
+
+• attachments.service.ts — multer lưu file uploads/; validate mime image/*.
+• FieldPhotoUpload.tsx — form upload; gửi capturedLat/Lng từ form wizard.
+• FieldPhotoGallery.tsx — grid ảnh; getAttachmentUrl proxy /uploads.
+• ReviewPage — checklist JSON (addressMatch, hasSignage, coordsValid, mapillaryMatch); POST review.
+• hasFieldPhoto = true khi có attachment type facade/panorama.
+• Wizard bước 4 bắt buộc uploadedPhotos.length ≥ 1 trước khi submit.
+
+
+3.6. Tổ chức mã nguồn và hướng dẫn cài đặt
+
+3.6.1. Cấu trúc thư mục frontend
+
+frontend/
+├── src/
+│   ├── app/              # router, ProtectedRoute, AuthSessionProvider
+│   ├── features/
+│   │   ├── public/       # HomePage, SearchPage, MapPage, FacilityDetailPage
+│   │   ├── admin/        # Dashboard, Users, Facilities, Audit, Reports
+│   │   ├── manager/
+│   │   ├── staff/        # FacilityWizardPage
+│   │   ├── reviewer/     # ReviewPage, Queue
+│   │   └── auth/         # LoginPage
+│   ├── components/maps/  # MapView, MapillaryViewer, FieldPhoto*, LocationPicker
+│   ├── shared/
+│   │   ├── api/          # client.ts, endpoints.ts
+│   │   ├── components/   # UI dùng chung (Button, Card, KpiCard…)
+│   │   ├── layouts/      # PublicLayout, DashboardLayout
+│   │   ├── lib/          # mapillaryApi, facilityForm, sessionExpired
+│   │   ├── store/        # authStore (Zustand)
+│   │   └── types/
+│   └── main.tsx, index.css
+├── e2e/                  # Playwright tests
+├── .env.example          # VITE_MAPILLARY_ACCESS_TOKEN…
+├── vite.config.ts        # proxy /api, /uploads → :3001
+└── package.json
+
+3.6.2. Cấu trúc thư mục backend
+
+backend/
+├── src/
+│   ├── app.ts            # Express app, mount routes
+│   ├── server.ts         # Khởi động cổng 3001
+│   ├── config/           # JWT, Mapillary, uploadDir
+│   ├── middleware/       # auth, rbac, scope, upload, errorHandler
+│   ├── modules/
+│   │   ├── auth/
+│   │   ├── users/
+│   │   ├── facilities/
+│   │   ├── attachments/
+│   │   ├── public/
+│   │   ├── geo/
+│   │   ├── mapillary/
+│   │   ├── dashboard/
+│   │   ├── reports/
+│   │   ├── audit/
+│   │   └── catalogs/
+│   ├── prisma/client.ts
+│   └── utils/            # helpers, workflow, audit, errors
+├── prisma/
+│   ├── schema.prisma
+│   ├── migrations/
+│   └── seed.ts
+├── tests/                # unit, api, e2e
+├── uploads/              # ảnh thực địa
+└── .env                  # DATABASE_URL, JWT_*, MAPILLARY_*
+
+3.6.3. Cấu hình môi trường và chạy hệ thống
+
+(1) Yêu cầu phần mềm
+• Node.js 18+, PostgreSQL 16, PostGIS 3 extension.
+• npm hoặc pnpm.
+
+(2) Cài đặt backend
+  cd backend
+  npm install
+  npx prisma migrate deploy
+  psql -U postgres -d webcosoyte -f prisma/migrations/postgis_setup.sql
+  npm run prisma:seed
+  npm run dev          # http://localhost:3001
+
+  File backend/.env (ví dụ):
+    DATABASE_URL=postgresql://user:pass@localhost:5432/webcosoyte
+    JWT_ACCESS_SECRET=...
+    JWT_REFRESH_SECRET=...
+    JWT_ACCESS_EXPIRES_IN=30m
+    JWT_REFRESH_EXPIRES_IN=30d
+    MAPILLARY_ACCESS_TOKEN=MLY|client_id|token
+    MAPILLARY_SEARCH_RADIUS_M=50
+    MAPILLARY_MAX_FALLBACK_DISTANCE_M=1000
+
+(3) Cài đặt frontend
+  cd frontend
+  npm install
+  cp .env.example .env
+  npm run dev          # http://localhost:5173
+
+  File frontend/.env:
+    VITE_MAPILLARY_ACCESS_TOKEN=MLY|client_id|token
+    VITE_MAPILLARY_CLIENT_ID=...
+    VITE_MAPILLARY_AUTH_URL=...
+
+(4) Tài khoản demo (sau seed)
+  admin@webcosoyte.vn / Password123!
+  staff@webcosoyte.vn / Password123!
+  reviewer@webcosoyte.vn / Password123!
+
+(5) Kiểm thử
+  cd backend && npm test
+  cd frontend && npm run test:unit && npm run test:e2e
+
+(6) Luồng demo đề tài
+  1. Đăng nhập Staff → /staff/wizard → tạo cơ sở Vĩnh Long.
+  2. Chọn tọa độ BV 301 Trần Phú → xem Mapillary preview.
+  3. Upload ảnh mặt tiền → gửi thẩm định.
+  4. Reviewer → queue → tab Mapillary + checklist → verified.
+  5. Admin → approve → tra cứu /co-so/:slug và /map công khai.
+
+
+---
+Kết thúc Chương 3.
+
+(Ghi chú khi đưa vào Word: chèn Hình 3.1 ERD, Hình 3.2 sơ đồ kiến trúc, Hình 3.3 luồng workflow, Bảng 3.1–3.2 định dạng bảng Word; số trang cập nhật theo bản in thực tế.)

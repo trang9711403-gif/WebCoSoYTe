@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hình 3.4 — Sơ đồ CSDL WebCoSoYTe</title>
+  <style>
+    :root {
+      --pk: #00685f;
+      --fk: #0051d5;
+      --header: #0f766e;
+      --header-user: #1d4ed8;
+      --header-support: #64748b;
+      --border: #cbd5e1;
+      --bg: #f1f5f9;
+      --card: #fff;
+      --line: #64748b;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 1.5rem;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    .page-header h1 {
+      font-size: 1.15rem;
+      color: var(--pk);
+      font-weight: 700;
+    }
+
+    .page-header p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    .canvas-wrap {
+      overflow: auto;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+      margin: 0 auto;
+      max-width: 100%;
+    }
+
+    .canvas {
+      position: relative;
+      width: 1280px;
+      height: 920px;
+      margin: 0 auto;
+      background:
+        linear-gradient(rgba(148,163,184,0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,163,184,0.07) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .canvas svg.lines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .entity {
+      position: absolute;
+      z-index: 2;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      min-width: 168px;
+      max-width: 220px;
+      font-size: 0.68rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    .entity.wide { min-width: 200px; max-width: 240px; }
+    .entity.xwide { min-width: 220px; max-width: 260px; }
+
+    .entity-header {
+      padding: 0.4rem 0.55rem;
+      font-weight: 700;
+      font-size: 0.72rem;
+      color: #fff;
+      border-radius: 6px 6px 0 0;
+      text-align: center;
+      letter-spacing: 0.02em;
+    }
+
+    .entity-header.geo { background: var(--header); }
+    .entity-header.core { background: #0d9488; }
+    .entity-header.user { background: var(--header-user); }
+    .entity-header.support { background: var(--header-support); }
+
+    .entity-body {
+      padding: 0.35rem 0;
+    }
+
+    .attr {
+      padding: 0.15rem 0.55rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.35rem;
+      border-bottom: 1px solid #f1f5f9;
+      line-height: 1.35;
+    }
+
+    .attr:last-child { border-bottom: none; }
+
+    .attr-name { flex: 1; word-break: break-word; }
+
+    .attr-name.pk { font-weight: 700; text-decoration: underline; color: var(--pk); }
+    .attr-name.fk { color: var(--fk); font-style: italic; }
+
+    .badge {
+      font-size: 0.55rem;
+      font-weight: 700;
+      padding: 0.05rem 0.25rem;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .badge.pk { background: #ccfbf1; color: var(--pk); }
+    .badge.fk { background: #dbeafe; color: var(--fk); }
+    .badge.uq { background: #fef3c7; color: #b45309; }
+
+    .entity-note {
+      font-size: 0.58rem;
+      color: var(--muted);
+      padding: 0.3rem 0.55rem 0.4rem;
+      border-top: 1px dashed var(--border);
+      line-height: 1.3;
+    }
+
+    .card-label {
+      position: absolute;
+      z-index: 3;
+      font-size: 0.62rem;
+      font-weight: 600;
+      color: var(--fk);
+      background: rgba(255,255,255,0.92);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      border: 1px solid #bfdbfe;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem 1.5rem;
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      background: #fff;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .legend b { color: var(--text); }
+
+    .rel-note {
+      position: absolute;
+      z-index: 3;
+      font-size: 0.6rem;
+      fill: var(--line);
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 0.75rem;
+    }
+
+    @media print {
+      body { padding: 0; background: #fff; }
+      .canvas-wrap { box-shadow: none; border: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="page-header">
+    <h1>Hình 3.4. Sơ đồ cơ sở dữ liệu hệ thống WebCoSoYTe</h1>
+    <p>PostgreSQL 16 + PostGIS 3 · Prisma ORM · Ký hiệu quan hệ 1:N</p>
+  </header>
+
+  <div class="canvas-wrap">
+    <div class="canvas">
+      <!-- SVG relationship lines -->
+      <svg class="lines" viewBox="0 0 1280 920" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#64748b"/>
+          </marker>
+        </defs>
+        <!-- Province → District → Ward → Facility -->
+        <path d="M 175 95 L 248 95" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+        <text x="198" y="88" font-size="11" fill="#64748b">1:N</text>
+        <path d="M 418 95 L 488 95" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+        <text x="442" y="88" font-size="11" fill="#64748b">1:N</text>
+        <path d="M 658 95 L 720 175" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+        <text x="672" y="125" font-size="11" fill="#64748b">1:N</text>
+
+        <!-- FacilityType → Facility -->
+        <path d="M 175 310 L 720 250" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+        <text x="400" y="265" font-size="11" fill="#64748b">1:N</text>
+
+        <!-- Facility → attachments, reviews -->
+        <path d="M 960 220 L 1020 175" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+        <text x="972" y="188" font-size="11" fill="#64748b">1:N</text>
+        <path d="M 960 280 L 1020 320" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+        <text x="972" y="308" font-size="11" fill="#64748b">1:N</text>
+
+        <!-- User → UserScope → District -->
+        <path d="M 175 580 L 318 580" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+        <text x="228" y="573" font-size="11" fill="#64748b">1:N</text>
+        <path d="M 488 580 L 418 130" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow)"/>
+        <text x="430" y="360" font-size="11" fill="#64748b">N:1</text>
+        <path d="M 488 600 L 658 130" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow)"/>
+        <text x="560" y="380" font-size="11" fill="#64748b">N:1</text>
+
+        <!-- User → Facility (created_by) -->
+        <path d="M 175 520 L 720 420" stroke="#0051d5" stroke-width="1.5" marker-end="url(#arrow)"/>
+        <text x="400" y="455" font-size="11" fill="#0051d5">1:N</text>
+
+        <!-- User → reviews, attachments, audit -->
+        <path d="M 175 620 L 1020 360" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,4" marker-end="url(#arrow)"/>
+        <path d="M 175 640 L 1020 195" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,4" marker-end="url(#arrow)"/>
+        <path d="M 175 660 L 1020 555" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,4" marker-end="url(#arrow)"/>
+
+        <!-- PostGIS note line -->
+        <rect x="718" y="418" width="244" height="22" rx="4" fill="#f0fdfa" stroke="#5eead4" stroke-width="1"/>
+        <text x="728" y="433" font-size="10" fill="#0f766e">+ location geography(Point,4326) PostGIS</text>
+      </svg>
+
+      <span class="card-label" style="left:385px;top:448px;">created_by · updated_by · verified_by · approved_by</span>
+
+      <!-- ENTITIES -->
+      <div class="entity" style="left:24px;top:48px;">
+        <div class="entity-header geo">provinces</div>
+        <div class="entity-body">
+          <div class="attr"><span class="attr-name pk">id</span><span class="badge pk">PK</span></div>
+          <div class="attr"><span class="attr-name">code</span><span class="badge uq">UQ</span></div>
+          <div class="attr"><span class="attr-name">name</span></div>
+        </div>
+      </div>
+
+      <div class="entity" style="left:248px;top:48px;">
+        <div class="entity-header geo">districts</div>
+        <div class="entity-body">
+          <div class="attr"><span class="attr-name pk">id</span><span class="badge pk">PK</span></div>
+          <div class="attr"><span class="attr-name fk">province_id</span><span class="badge fk">FK</span></div>
+          <div class="attr"><span class="attr-name">code</span><span class="badge uq">UQ</span></div>
+          <div class="attr"><span class="attr-name">name</span></div>
+        </div>
+      </div>
+
+      <div class="entity" style="left:488px;top:48px;">
+        <div class="entity-header geo">wards</div>
+        <div class="entity-body">
+          <div class="attr"><span class="attr-name pk">id</span><span class="badge pk">PK</span></div>
+          <div class="attr"><span class="attr-name fk">district_id</span><span class="badge fk">FK</span></div>
+          <div class="attr"><span class="attr-name">code</span><span class="badge uq">UQ</span></div>
+          <div class="attr"><span class="attr-name">name</span></div>
+        </div>
+      </div>
+
+      <div class="entity" style="left:24px;top:248px;">
+        <div class="entity-header geo">facility_types</div>
+        <div class="entity-body">
+          <div class="attr"><span class="attr-name pk">id</span><span class="badge pk">PK</span></div>
+          <div class="attr"><span class="attr-name">code</span><span class="badge uq">UQ</span></div>
+          <div class="attr"><span class="attr-name">name</span></div>
+          <div class="attr"><span class="attr-name">icon</span></div>
+        </div>
+      </div>
+
+      <div class="entity xwide" style="left:720px;top:155px;">
+        <div class="entity-header core">facilities</div>
+        <div class="entity-body">
+          <div class="attr"><span class="attr-name pk">id</span><span class="badge pk">PK</span></div>
+          <div class="attr"><span class="attr-name">code, slug</span><span class="badge uq">UQ</span></div>
+          <div class="attr"><span class="attr-name">name, address_line</span></div>
+          <div class="attr"><span class="attr-name fk">facility_type_id</span><span class="badge fk">FK</span></div>
+          <div class="attr"><span class="attr-name fk">district_id, ward_id</span><span class="badge fk">FK</span></div>
+          <div class="attr"><span class="attr-name">latitude, longitude</span></div>
+          <div class="attr"><span class="attr-name">status</span></div>
+          <div class="attr"><span class="attr-name">has_field_photo</span></div>
+          <div class="attr"><span class="attr-name">mapillary_has_coverage</span></div>
+          <div class="attr"><span class="attr-name">mapillary_image_id</span></div>
+          <div class="attr"><span class="attr-name fk">created_by_id …</span><span class="badge fk">FK</span></div>
+          <div class="attr"><span class="attr-name">submitted_at, approved_at</span></div>
+        </div>
+        <div class="entity-note">Index: (status, district_id), slug</div>
+      </div>
+
+      <div class="entity" style="left:24px;top:500px;">
+        <div class="entity-header user">users</div>
+        <div class="entity-body">
+          <div class="attr"><span class="attr-name pk">id</span><span class="badge pk">PK</span></div>
+          <div class="attr"><span class="attr-name">email</span><span class="badge uq">UQ</span></div>
+          <div class="attr"><span class="attr-name">password_hash</span></div>
+          <div class="attr"><span class="attr-name">full_name</span></div>
+          <div class="attr"><span class="attr-name">role</span></div>
+          <div class="attr"><span class="attr-name">status</span></div>
+        </div>
+        <div class="entity-note">Role: admin | manager | staff | reviewer</div>
+      </div>
+
+      <div class="entity" style="left:318px;top:520px;">
+        <div class="entity-header user">user_scopes</div>
+        <div class="entity-body">
+          <div class="attr"><span class="attr-name pk">id</span><span class="badge pk">PK</span></div>
+          <div class="attr"><span class="attr-name fk">user_id</span><span class="badge fk">FK</span></div>
+          <div class="attr"><span class="attr-name fk">district_id</span><span class="badge fk">FK</span></div>
+          <div class="attr"><span class="attr-name fk">ward_id</span><span class="badge fk">FK</span></div>
+        </div>
+        <div class="entity-note">UQ(user_id, district_id, ward_id)</div>
+      </div>
+
+      <div class="entity wide" style="left:1020px;top:115px;">
+        <div class="entity-header core">facility_attachments</div>
+        <div class="entity-body">
+          <div class="attr"><span class="attr-name pk">id</span><span class="badge pk">PK</span></div>
+          <div class="attr"><span class="attr-name fk">facility_id</span><span class="badge fk">FK</span></div>
+          <div class="attr"><span class="attr-name">type</span></div>
+          <div class="attr"><span class="attr-name">file_path, file_name</span></div>
+          <div class="attr"><span class="attr-name">captured_lat, lng</span></div>
+          <div class="attr"><span class="attr-name fk">uploaded_by_id</span><span class="badge fk">FK</span></div>
+        </div>
+        <div class="entity-note">facade | panorama | license</div>
+      </div>
+
+      <div class="entity wide" style="left:1020px;top:295px;">
+        <div class="entity-header core">facility_reviews</div>
+        <div class="entity-body">
+          <div class="attr"><span class="attr-name pk">id</span><span class="badge pk">PK</span></div>
+          <div class="attr"><span class="attr-name fk">facility_id</span><span class="badge fk">FK</span></div>
+          <div class="attr"><span class="attr-name fk">reviewer_id</span><span class="badge fk">FK</span></div>
+          <div class="attr"><span class="attr-name">action</span></div>
+          <div class="attr"><span class="attr-name">checklist_json</span></div>
+          <div class="attr"><span class="attr-name">note</span></div>
+        </div>
+      </div>
+
+      <div class="entity" style="left:1020px;top:500px;">
+        <div class="entity-header support">audit_logs</div>
+        <div class="entity-body">
+          <div class="attr"><span class="attr-name pk">id</span><span class="badge pk">PK</span></div>
+          <div class="attr"><span class="attr-name fk">user_id</span><span class="badge fk">FK</span></div>
+          <div class="attr"><span class="attr-name">entity, entity_id</span></div>
+          <div class="attr"><span class="attr-name">action</span></div>
+          <div class="attr"><span class="attr-name">old_values, new_values</span></div>
+        </div>
+      </div>
+
+      <div class="entity" style="left:1020px;top:665px;">
+        <div class="entity-header support">geocode_cache</div>
+        <div class="entity-body">
+          <div class="attr"><span class="attr-name pk">id</span><span class="badge pk">PK</span></div>
+          <div class="attr"><span class="attr-name">query_hash</span><span class="badge uq">UQ</span></div>
+          <div class="attr"><span class="attr-name">query_type, query_text</span></div>
+          <div class="attr"><span class="attr-name">result (JSON)</span></div>
+          <div class="attr"><span class="attr-name">expires_at</span></div>
+        </div>
+      </div>
+
+      <div class="entity" style="left:720px;top:665px;">
+        <div class="entity-header support">refresh_tokens</div>
+        <div class="entity-body">
+          <div class="attr"><span class="attr-name pk">id</span><span class="badge pk">PK</span></div>
+          <div class="attr"><span class="attr-name">user_id</span></div>
+          <div class="attr"><span class="attr-name">token</span><span class="badge uq">UQ</span></div>
+          <div class="attr"><span class="attr-name">expires_at</span></div>
+        </div>
+      </div>
+
+      <!-- Enum box -->
+      <div class="entity" style="left:24px;top:720px; min-width:200px;">
+        <div class="entity-header support">Kiểu liệt kê (enum)</div>
+        <div class="entity-body" style="font-size:0.62rem;padding:0.4rem 0.55rem;line-height:1.5;">
+          <div><b>FacilityStatus:</b> draft, pending_review, needs_revision, verified, approved, rejected</div>
+          <div style="margin-top:0.25rem"><b>ReviewAction:</b> verified, needs_revision, rejected</div>
+          <div style="margin-top:0.25rem"><b>AttachmentType:</b> facade, panorama, license</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span><b>PK</b> — Khóa chính</span>
+    <span><b>FK</b> — Khóa ngoại</span>
+    <span><b>UQ</b> — Duy nhất (unique)</span>
+    <span>━━━ 1:N — Một-nhiều</span>
+    <span>- - - N:1 — Nhiều-một (phạm vi)</span>
+    <span style="color:#0f766e">■ PostGIS: cột location trên facilities</span>
+  </div>
+
+  <p class="footer">Hình 3.4 — WebCoSoYTe · Lưu Thị Ngọc Trang · In ấn: Ctrl+P · Mở file: docs/hinh-3-4-erd-webcosoyte.html</p>
+</body>
+</html>

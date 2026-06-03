@@ -1,0 +1,119 @@
+TRƯỜNG ĐẠI HỌC TRÀ VINH
+KHOA CÔNG NGHỆ THÔNG TIN
+
+ĐỀ CƯƠNG ĐỒ ÁN
+Tên đề tài (Tiếng Việt):
+XÂY DỰNG WEBSITE XÁC ĐỊNH VỊ TRÍ CƠ SỞ DỊCH VỤ Y TẾ SỬ DỤNG BẢN ĐỒ SỐ, MAPILLARY VÀ ẢNH THỰC ĐỊA
+
+Tên đề tài (Tiếng Anh):
+Building a Website to Locate Healthcare Facilities Using Digital Maps, Mapillary Street-Level Imagery and Field Verification Photos
+
+Giáo viên hướng dẫn: Lê Phong Dũ
+Sinh viên thực hiện: Lưu Thị Ngọc Trang
+Email: ngoctrang109@gmail.com
+Lớp: DX24TT5
+
+
+
+
+Trà Vinh, 06.2026
+
+================================================================================
+MỤC LỤC ĐỀ CƯƠNG
+================================================================================
+
+PHẦN MỞ ĐẦU	1
+1. Lý do chọn đề tài	1
+2. Mục đích nghiên cứu	2
+3. Đối tượng và phạm vi nghiên cứu	3
+4. Phương pháp nghiên cứu	4
+DỰ KIẾN CẤU TRÚC BÁO CÁO	5
+Chương 1. Tổng quan	5
+Chương 2. Nghiên cứu lý thuyết và công nghệ	6
+Chương 3. Hiện thực hóa nghiên cứu	7
+Chương 4. Kết quả nghiên cứu	8
+Chương 5. Kết luận và hướng phát triển	9
+
+================================================================================
+PHẦN MỞ ĐẦU
+================================================================================
+
+1. Lý do chọn đề tài
+
+Thông tin về các cơ sở dịch vụ y tế (bệnh viện, trung tâm y tế, phòng khám, trạm y tế…) tại địa phương thường được lưu trữ rời rạc, thiếu tọa độ địa lý chính xác hoặc chưa được hiển thị trực quan trên bản đồ số. Người dân gặp khó khăn khi tra cứu địa chỉ và tìm cơ sở y tế gần nhất; cơ quan quản lý y tế khó giám sát việc cơ sở có hoạt động đúng vị trí đăng ký hay không.
+
+Trong bối cảnh chuyển đổi số ngành y tế, nhu cầu xây dựng hệ thống web hỗ trợ quản lý, xác minh và tra cứu vị trí cơ sở y tế ngày càng cấp thiết. Các giải pháp kết hợp bản đồ số mã nguồn mở (OpenStreetMap), ảnh đường phố cộng đồng (Mapillary) và ảnh thực địa do cán bộ y tế chụp giúp xác minh vị trí đa lớp mà không phụ thuộc Google Street View API trả phí.
+
+Đề tài “Xây dựng website xác định vị trí cơ sở dịch vụ y tế sử dụng bản đồ số, Mapillary và ảnh thực địa” (WebCoSoYTe) được lựa chọn nhằm giải quyết bài toán thực tiễn tại địa phương, phù hợp kiến thức lập trình web, cơ sở dữ liệu không gian, phân tích thiết kế hệ thống và kiểm thử phần mềm.
+
+2. Mục đích nghiên cứu
+
+Mục đích của đề tài là xây dựng website WebCoSoYTe hỗ trợ xác định, quản lý và tra cứu vị trí các cơ sở dịch vụ y tế trên bản đồ số, kết hợp Mapillary và ảnh thực địa để xác minh vị trí, phục vụ người dân tra cứu và cơ quan quản lý kiểm soát chất lượng dữ liệu.
+
+Các chức năng chính hướng đến:
+• Quản lý tài khoản, phân quyền RBAC: Admin, Manager, Staff, Reviewer và người dùng công khai.
+• Quản lý danh mục cơ sở y tế, loại hình, địa bàn hành chính (Tỉnh – Huyện – Xã).
+• Gắn tọa độ trên bản đồ OSM (Leaflet); geocoding Nominatim; tìm kiếm gần bằng PostGIS.
+• Tích hợp MapillaryJS v4 — tab panorama 360°, overlay coverage trên bản đồ, backend proxy Graph API.
+• Upload ảnh thực địa (facade/panorama) kèm metadata GPS — lớp xác minh chính thức.
+• Quy trình kiểm duyệt: Nháp → Chờ thẩm định → Đã xác minh → Đã duyệt / Từ chối / Cần chỉnh sửa.
+• Tra cứu công khai: tìm kiếm, lọc, bản đồ, chi tiết cơ sở (tab OSM | Mapillary | Ảnh thực địa).
+• Dashboard KPI (tỷ lệ Mapillary coverage), xuất báo cáo Excel, audit log.
+
+3. Đối tượng và phạm vi nghiên cứu
+
+3.1. Đối tượng nghiên cứu
+Quy trình quản lý, xác minh và tra cứu vị trí cơ sở dịch vụ y tế trên nền tảng website, sử dụng bản đồ số, ảnh đường phố Mapillary và ảnh thực địa làm cơ sở xác thực thông tin địa lý.
+
+3.2. Phạm vi nghiên cứu
+• Xác thực JWT (access 30 phút, refresh 30 ngày), phân quyền theo vai trò và phạm vi địa bàn.
+• CRUD cơ sở y tế; wizard Staff 5 bước (thông tin → địa chỉ → bản đồ → ảnh thực địa → gửi duyệt).
+• Hàng đợi Reviewer với checklist xác minh (địa chỉ, biển hiệu, tọa độ, Mapillary).
+• Trang công khai responsive; MapPage với nút “Xem Mapillary” và overlay coverage.
+• Pilot dữ liệu tỉnh Vĩnh Long (~47 cơ sở); môi trường localhost (backend :3001, frontend :5173).
+
+Ngoài phạm vi: ứng dụng mobile native, đặt lịch khám, Google Maps/Street View API trả phí, HIS/EMR, triển khai toàn quốc 34 tỉnh.
+
+Công nghệ: React + TypeScript + Vite + Leaflet + MapillaryJS; Node.js + Express + Prisma; PostgreSQL 16 + PostGIS 3; Jest, Vitest, Playwright.
+
+4. Phương pháp nghiên cứu
+
+4.1. Khảo sát và phân tích yêu cầu — thu thập nhu cầu tra cứu/xác minh vị trí cơ sở y tế tại địa phương.
+4.2. Nghiên cứu tài liệu — OSM, Leaflet, PostGIS, Mapillary API, JWT/RBAC.
+4.3. Phân tích và thiết kế hệ thống — use case, ERD, kiến trúc REST API, luồng nghiệp vụ.
+4.4. Thực nghiệm — cài đặt WebCoSoYTe, seed dữ liệu Vĩnh Long, tích hợp Mapillary.
+4.5. Kiểm thử và đánh giá — unit test, API test, E2E workflow; demo BV Vĩnh Long (301 Trần Phú).
+
+================================================================================
+DỰ KIẾN CẤU TRÚC BÁO CÁO
+================================================================================
+
+Chương 1. Tổng quan
+• Giới thiệu đề tài và bối cảnh chuyển đổi số y tế địa phương.
+• Hiện trạng lưu trữ thông tin cơ sở y tế; vấn đề cần giải quyết.
+• Mục tiêu hệ thống WebCoSoYTe; các nhóm người dùng (Admin, Manager, Staff, Reviewer, Public).
+• Giải pháp đề xuất: ba lớp xác minh OSM + Mapillary + ảnh thực địa; pilot Vĩnh Long.
+
+Chương 2. Nghiên cứu lý thuyết và công nghệ
+• Mô hình client–server, RESTful API, kiến trúc phân tầng.
+• PostgreSQL, PostGIS (ST_Distance, ST_DWithin, geography).
+• OpenStreetMap, Leaflet, Nominatim geocoding.
+• Mapillary: Graph API, MapillaryJS v4, backend proxy, so sánh với Google Street View.
+• JWT, RBAC, audit log; React, Vite, Tailwind, React Query.
+
+Chương 3. Hiện thực hóa nghiên cứu
+• Phân tích yêu cầu theo vai trò; thiết kế kiến trúc và ERD.
+• Thiết kế API và giao diện; luồng Staff → Reviewer → Admin.
+• Cài đặt: bản đồ, Mapillary (tab/modal/wizard preview), upload ảnh, dashboard KPI.
+• Tổ chức mã nguồn, hướng dẫn cài đặt và cấu hình Mapillary env.
+
+Chương 4. Kết quả nghiên cứu
+• Giao diện: trang chủ, tìm kiếm, bản đồ, chi tiết cơ sở, dashboard theo role.
+• Demo luồng nghiệp vụ đầy đủ; kết quả kiểm thử (55+ test backend, E2E Playwright).
+• Đánh giá ưu điểm (mã nguồn mở, không phí Google API) và hạn chế (coverage Mapillary vùng nông thôn).
+
+Chương 5. Kết luận và hướng phát triển
+• Tổng kết kết quả; bài học kinh nghiệm.
+• Hướng phát triển: mở rộng đa tỉnh, tăng coverage Mapillary, mobile app, triển khai cloud.
+
+(Tài liệu tham khảo và phụ lục mã nguồn, screenshot giao diện, hướng dẫn cấu hình.)

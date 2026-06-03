@@ -1,0 +1,254 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  admin
+  manager
+  staff
+  reviewer
+}
+
+enum UserStatus {
+  active
+  locked
+}
+
+enum FacilityStatus {
+  draft
+  pending_review
+  needs_revision
+  verified
+  approved
+  rejected
+  inactive
+}
+
+enum ReviewAction {
+  verified
+  needs_revision
+  rejected
+}
+
+enum AttachmentType {
+  facade
+  panorama
+  license
+}
+
+model User {
+  id           String     @id @default(uuid())
+  email        String     @unique
+  passwordHash String     @map("password_hash")
+  fullName     String     @map("full_name")
+  role         Role
+  status       UserStatus @default(active)
+  phone        String?
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  scopes              UserScope[]
+  createdFacilities   Facility[]        @relation("CreatedBy")
+  updatedFacilities   Facility[]        @relation("UpdatedBy")
+  verifiedFacilities  Facility[]        @relation("VerifiedBy")
+  approvedFacilities  Facility[]        @relation("ApprovedBy")
+  reviews             FacilityReview[]
+  auditLogs           AuditLog[]
+  attachments         FacilityAttachment[]
+
+  @@map("users")
+}
+
+model UserScope {
+  id         String  @id @default(uuid())
+  userId     String  @map("user_id")
+  districtId String  @map("district_id")
+  wardId     String? @map("ward_id")
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  district District @relation(fields: [districtId], references: [id])
+  ward     Ward?    @relation(fields: [wardId], references: [id])
+
+  @@unique([userId, districtId, wardId])
+  @@map("user_scopes")
+}
+
+model Province {
+  id   String @id @default(uuid())
+  code String @unique
+  name String
+
+  districts District[]
+
+  @@map("provinces")
+}
+
+model District {
+  id         String @id @default(uuid())
+  code       String @unique
+  name       String
+  provinceId String @map("province_id")
+
+  province    Province    @relation(fields: [provinceId], references: [id])
+  wards       Ward[]
+  facilities  Facility[]
+  userScopes  UserScope[]
+
+  @@map("districts")
+}
+
+model Ward {
+  id         String @id @default(uuid())
+  code       String @unique
+  name       String
+  districtId String @map("district_id")
+
+  district   District    @relation(fields: [districtId], references: [id])
+  facilities Facility[]
+  userScopes UserScope[]
+
+  @@map("wards")
+}
+
+model FacilityType {
+  id          String @id @default(uuid())
+  code        String @unique
+  name        String
+  description String?
+  icon        String?
+
+  facilities Facility[]
+
+  @@map("facility_types")
+}
+
+model Facility {
+  id               String         @id @default(uuid())
+  code             String         @unique
+  name             String
+  slug             String         @unique
+  facilityTypeId   String         @map("facility_type_id")
+  phone            String?
+  email            String?
+  website          String?
+  addressLine      String         @map("address_line")
+  provinceId       String         @map("province_id")
+  districtId       String         @map("district_id")
+  wardId           String         @map("ward_id")
+  latitude         Decimal?       @db.Decimal(10, 7)
+  longitude        Decimal?       @db.Decimal(10, 7)
+  hasFieldPhoto         Boolean        @default(false) @map("has_field_photo")
+  mapillaryHasCoverage  Boolean        @default(false) @map("mapillary_has_coverage")
+  mapillaryImageId      String?        @map("mapillary_image_id")
+  mapillaryDistanceM    Decimal?       @map("mapillary_distance_m") @db.Decimal(10, 2)
+  mapillaryCheckedAt    DateTime?      @map("mapillary_checked_at")
+  verificationNote String?        @map("verification_note")
+  openingHours     Json?          @map("opening_hours")
+  description      String?
+  status           FacilityStatus @default(draft)
+  revisionNote     String?        @map("revision_note")
+  submittedAt      DateTime?      @map("submitted_at")
+  verifiedAt       DateTime?      @map("verified_at")
+  approvedAt       DateTime?      @map("approved_at")
+  createdById      String         @map("created_by_id")
+  updatedById      String?        @map("updated_by_id")
+  verifiedById     String?        @map("verified_by_id")
+  approvedById     String?        @map("approved_by_id")
+  deletedAt        DateTime?      @map("deleted_at")
+  createdAt        DateTime       @default(now()) @map("created_at")
+  updatedAt        DateTime       @updatedAt @map("updated_at")
+
+  facilityType FacilityType         @relation(fields: [facilityTypeId], references: [id])
+  district     District             @relation(fields: [districtId], references: [id])
+  ward         Ward                 @relation(fields: [wardId], references: [id])
+  createdBy    User                 @relation("CreatedBy", fields: [createdById], references: [id])
+  updatedBy    User?                @relation("UpdatedBy", fields: [updatedById], references: [id])
+  verifiedBy   User?                @relation("VerifiedBy", fields: [verifiedById], references: [id])
+  approvedBy   User?                @relation("ApprovedBy", fields: [approvedById], references: [id])
+  attachments  FacilityAttachment[]
+  reviews      FacilityReview[]
+
+  @@index([status, districtId])
+  @@index([slug])
+  @@map("facilities")
+}
+
+model FacilityAttachment {
+  id          String         @id @default(uuid())
+  facilityId  String         @map("facility_id")
+  type        AttachmentType
+  filePath    String         @map("file_path")
+  fileName    String         @map("file_name")
+  mimeType    String         @map("mime_type")
+  fileSize    Int            @map("file_size")
+  capturedLat Decimal?       @map("captured_lat") @db.Decimal(10, 7)
+  capturedLng Decimal?       @map("captured_lng") @db.Decimal(10, 7)
+  capturedAt  DateTime?      @map("captured_at")
+  uploadedById String        @map("uploaded_by_id")
+  createdAt   DateTime       @default(now()) @map("created_at")
+
+  facility   Facility @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+  uploadedBy User     @relation(fields: [uploadedById], references: [id])
+
+  @@map("facility_attachments")
+}
+
+model FacilityReview {
+  id            String       @id @default(uuid())
+  facilityId    String       @map("facility_id")
+  reviewerId    String       @map("reviewer_id")
+  action        ReviewAction
+  note          String?
+  checklistJson Json?        @map("checklist_json")
+  createdAt     DateTime     @default(now()) @map("created_at")
+
+  facility Facility @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+  reviewer User     @relation(fields: [reviewerId], references: [id])
+
+  @@map("facility_reviews")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?  @map("user_id")
+  entity    String
+  entityId  String   @map("entity_id")
+  action    String
+  oldValues Json?    @map("old_values")
+  newValues Json?    @map("new_values")
+  ip        String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([createdAt(sort: Desc)])
+  @@map("audit_logs")
+}
+
+model GeocodeCache {
+  id        String   @id @default(uuid())
+  queryHash String   @unique @map("query_hash")
+  queryType String   @map("query_type")
+  queryText String   @map("query_text")
+  result    Json
+  createdAt DateTime @default(now()) @map("created_at")
+  expiresAt DateTime @map("expires_at")
+
+  @@map("geocode_cache")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  token     String   @unique
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}

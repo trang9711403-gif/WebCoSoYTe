@@ -1,0 +1,55 @@
+MỤC LỤC
+LỜI CẢM ƠN	II
+DANH MỤC TỪ VIẾT TẮT	IV
+1. Danh mục từ viết tắt tiếng Việt	IV
+2. Danh mục từ viết tắt tiếng Anh	IV
+DANH MỤC HÌNH VẼ	V
+DANH MỤC BẢNG BIỂU	V
+PHẦN MỞ ĐẦU	1
+1. Lý do chọn đề tài	1
+2. Mục đích nghiên cứu	1
+3. Đối tượng và phạm vi nghiên cứu	2
+3.1. Đối tượng nghiên cứu	2
+3.2. Phạm vi nghiên cứu	3
+4. Phương pháp nghiên cứu	3
+4.1. Phương pháp khảo sát và phân tích yêu cầu	3
+4.2. Phương pháp nghiên cứu tài liệu	3
+4.3. Phương pháp phân tích và thiết kế hệ thống	4
+4.4. Phương pháp thực nghiệm	4
+4.5. Phương pháp kiểm thử và đánh giá	4
+CHƯƠNG 1: TỔNG QUAN	5
+1.1. Giới thiệu đề tài	5
+1.2. Hiện trạng và vấn đề cần giải quyết	6
+1.3. Mục tiêu của hệ thống	8
+1.4. Các nhóm người dùng của hệ thống	9
+1.5. Giải pháp đề xuất	11
+2.1. Tổng quan về ứng dụng web và mô hình client-server	13
+2.3. Công nghệ frontend: React, Vite, Tailwind CSS	17
+2.4. Công nghệ backend: Node.js, Express, Prisma	21
+2.5. PostgreSQL, xác thực và phân quyền người dùng	24
+CHƯƠNG 3. HIỆN THỰC HÓA NGHIÊN CỨU	27
+3.1. Phân tích yêu cầu hệ thống	27
+3.2. Thiết kế kiến trúc hệ thống	30
+3.3. Thiết kế cơ sở dữ liệu	32
+3.3.1. Mô tả các thực thể dữ liệu	32
+3.3.2. Các kiểu dữ liệu liệt kê	34
+3.3.3. Tổng hợp các bảng dữ liệu	35
+3.3.4. Ràng buộc và quy tắc toàn vẹn dữ liệu	36
+3.3.5. Sơ đồ ERD	36
+3.4. Thiết kế giao diện và API	37
+3.4.1. Thiết kế giao diện người dùng	37
+3.4.2. Thiết kế API	38
+3.4.3. Luồng giao tiếp giữa frontend và backend	40
+3.5. Cài đặt các chức năng chính	42
+3.6. Tổ chức mã nguồn và hướng dẫn cài đặt	44
+CHƯƠNG 4. KẾT QUẢ NGHIÊN CỨU	45
+4.1. Kết quả xây dựng hệ thống	45
+4.2. Các giao diện và chức năng đã hoàn thành	46
+4.3. Đánh giá ưu điểm và hạn chế	47
+CHƯƠNG 5. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN	49
+5.1. Kết luận chung	49
+5.2. Kết quả đạt được	50
+5.3. Hạn chế của đề tài	50
+5.4. Hướng phát triển	52
+TÀI LIỆU THAM KHẢO	53
+PHỤ LỤC	III
